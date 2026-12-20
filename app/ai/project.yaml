@@ -1,0 +1,8 @@
+api: 1
+name: musesheet
+label: MuseSheet
+description: MuseSheet 乐谱编辑器的 AI 助手：通过乐谱命令修改当前草稿，经用户确认后应用，不自动保存。
+runtime_dir: .shareagent
+skills: app/ai/skills
+ignored_paths:
+  - runtime

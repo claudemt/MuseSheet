@@ -1,0 +1,50 @@
+version: 1
+languages:
+  fr:
+    bonjour: [fr/b, fr/on, fr/j, fr/ou, fr/r]
+    belle: [fr/b, fr/eh, fr/l]
+    beau: [fr/b, fr/oh]
+    ciel: [fr/s, fr/y, fr/eh, fr/l]
+    merci: [fr/m, fr/eh, fr/r, fr/s, fr/i]
+    monsieur: [fr/m, fr/uh, fr/s, fr/j, fr/ø, fr/uh]
+    madame: [fr/m, fr/a, fr/d, fr/a, fr/m]
+    adieu: [fr/a, fr/d, fr/j, fr/ø]
+    amour: [fr/a, fr/m, fr/ur]
+  es:
+    lluvia: [es/lh, es/u, es/b, es/y, es/a]
+    habilmente: [es/a, es/b, es/i, es/l, es/m, es/e, es/n, es/t, es/e]
+    paraiso: [es/p, es/a, es/r, es/a, es/i, es/s, es/o]
+    ritmo: [es/r, es/i, es/t, es/m, es/o]
+    corazon: [es/k, es/o, es/r, es/a, es/s, es/o, es/n]
+    agua: [es/a, es/g, es/w, es/a]
+    alegria: [es/a, es/l, es/e, es/g, es/r, es/i, es/a]
+  en:
+    chiaki: [en/ch, en/iy, en/aa, en/k, en/iy]
+    muse: [en/m, en/y, en/uw, en/z]
+    musesheet: [en/m, en/y, en/uw, en/z, en/sh, en/iy, en/t]
+    beauty: [en/b, en/iy, en/y, en/uw, en/t, en/iy]
+    beast: [en/b, en/iy, en/s, en/t]
+    music: [en/m, en/y, en/uw, en/z, en/ih, en/k]
+  it:
+    firenze: [it/f, it/i, it/r, it/e, it/n, it/ts, it/e]
+    amore: [it/a, it/m, it/o, it/r, it/e]
+    notte: [it/n, it/o, it/t, it/e]
+    cielo: [it/ch, it/e, it/l, it/o]
+  la:
+    aurum: [la/a, la/u, la/r, la/u, la/m]
+    aurumque: [la/a, la/u, la/r, la/u, la/m, la/k, la/e]
+    domine: [la/d, la/o, la/m, la/i, la/n, la/e]
+    pax: [la/p, la/a, la/ks]
+  de:
+    abend: [de/a, de/b, de/e, de/n, de/t]
+    herz: [de/h, de/eh, de/r, de/ts]
+    abendlied: [de/a, de/b, de/e, de/n, de/t, de/l, de/i, de/e, de/d]
+    liebe: [de/l, de/i, de/b, de/e]
+  pt:
+    coracao: [pt/k, pt/o, pt/r, pt/a, pt/s, pt/on]
+    saudade: [pt/s, pt/aw, pt/d, pt/a, pt/d, pt/e]
+    amor: [pt/a, pt/m, pt/o, pt/r]
+  ru:
+    svet: [ru/s, ru/v, ru/e, ru/t]
+  ko:
+    sarang: [ko/s, ko/a, ko/r, ko/a, ko/NG]

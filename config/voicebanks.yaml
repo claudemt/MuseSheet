@@ -1,0 +1,308 @@
+version: 1
+banks:
+  Chiaki:
+    display_name: Chiaki
+    author: Chiaki
+    version: v1.5
+    source_url: https://chiaki.ch
+    install_dir: Chiaki
+    singer_type: diffsinger
+    status: verified
+    preferred_default: true
+    use_lang_id: true
+    num_lang: 14
+    trained_languages: [ar, de, en, es, fr, it, ja, ko, pl, pt, ru, th, uk, zh]
+    untrained_languages: [be, bg, ca, eo, fi, gl, haw, hbs, id, la, lo, mi, ms, sw]
+    experimental_languages: []
+    languages: [ar, de, en, es, fr, it, ja, ko, pl, pt, ru, th, uk, zh,
+                be, bg, ca, eo, fi, gl, haw, hbs, id, la, lo, mi, ms, sw]
+    roles: [soprano, alto, tenor, baritone, bass]
+    role_notes: 单一女声多语音色；低声部通过音调/音色偏移近似，非原生男声。
+    recommended_range_midi: [36, 88]
+    voice_colors: [Chiaki]
+    dictionary_languages: []
+    credit: "Vocal: Chiaki"
+    license: Chiaki 利用規約 2026-11-23（terms.txt）；声码器 chiaki_vocoder 2026.11 为 Apache-2.0
+    redistributable: false
+    release_policy: link_only
+    commercial_use: true
+    notes: >-
+      作品可商用，需标明 Vocal: Chiaki；禁止单独再分发声库本体、逆向工程或提取立绘。
+      未训练语言（la/fi 等）需外挂音素器且口音较重；日/中/英/韩/法/西/意/葡/德/俄为已验证训练语言。
+  TIGER_DS_v106:
+    display_name: TIGER DS v106
+    author: tigermeat
+    version: v106
+    source_url: https://tigermeat.xyz/#tiger-ds
+    install_dir: TIGER_DS_v106
+    singer_type: diffsinger
+    status: verified
+    preferred_default: false
+    use_lang_id: false
+    num_lang: 3
+    trained_languages: [en, ja, zh]
+    untrained_languages: []
+    experimental_languages: [es, it, pt, fr]
+    dictionary_languages: [en, en-tgm, ja, zh, es, it, pt, fr]
+    languages: [en, ja, zh, es, it, pt, fr]
+    roles: [soprano, alto, tenor, baritone, bass]
+    role_notes: 实验性 es/it/pt/fr 仅词典引用，G2P 覆盖不足，未在这些语言上训练；五声部为声库既有音高/音色适配映射。
+    recommended_range_midi: [36, 88]
+    voice_colors: [01 Fresh, 02 Disco, 03 Electric, 04 Vinyl, 05 Mystic, 06 Glam, 07 Royal]
+    credit: "Voicebank: TIGER DS v106 (tigermeat)"
+    license: 本地仅用于获准的个人非商业版本；目录仅附 credit.txt，无独立 LICENSE
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      en/ja/zh 词典较完整；es/it/pt/fr 的 dsdict 仅 4 条左右词条，G2P 覆盖不足，仅作实验。
+      训练语料署名见 credit.txt（Millefeuille/TISD/PJS/Kitane Sno/M4Singer），不得再分发。
+  Alemon:
+    display_name: Alemon (CN&EN&JP) v3.5
+    author: Alemon / UG / 久嘉
+    version: "3.5"
+    install_dir: Alemon
+    singer_type: diffsinger
+    status: documented_local
+    preferred_default: false
+    use_lang_id: true
+    num_lang: 3
+    trained_languages: [zh, en, ja]
+    untrained_languages: []
+    experimental_languages: []
+    dictionary_languages: [zh, en, ja]
+    languages: [zh, en, ja]
+    roles: [soprano, alto, tenor, baritone, bass]
+    role_notes: zh/en/ja 三语；低声部经音调/音色偏移近似，非原生男声；五声部适配映射待试听复核。
+    recommended_range_midi: [48, 86]
+    voice_colors: [1-Amber, 2-Airy]
+    credit: "Voicebank: Alemon (Alemon / UG / 久嘉)"
+    license: 本地声库目录未附授权文件；再分发与商用条款未核实
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      中文声库默认音素器字段为 DiffsingerMandarinPhonemizer，本流程中文使用 DiffSingerChinesePhonemizer。
+      recommended_range_midi 按声部/角色保守估算，尚未经试听实测复核，正式使用前需逐声域校验。
+  bai2_zhu2:
+    display_name: 白术
+    author: 红血球AE3803
+    version: "2.0"
+    source_url: https://www.ai-hobbyist.com
+    install_dir: bai2_zhu2
+    singer_type: diffsinger
+    status: documented_local
+    use_lang_id: false
+    num_lang: 1
+    trained_languages: [zh]
+    untrained_languages: [en, ja, ko]
+    experimental_languages: []
+    dictionary_languages: [en, ja, ko, zh]
+    languages: [zh]
+    roles: [tenor, baritone, bass]
+    role_notes: 中文单语；词典含 en/ja/ko 引用但未训练，非中文语言不做能力承诺。
+    recommended_range_midi: [40, 78]
+    voice_colors: [""]
+    credit: "Voicebank: 白术 (红血球AE3803)"
+    license: 本地声库目录未附授权文件；再分发与商用条款未核实
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      词典含 en/ja/ko/zh，但 use_lang_id=false，非中文语言训练状态未核实，默认仅按中文声库使用。
+      recommended_range_midi 为男声保守估算，待试听实测复核。
+  di2_lu2_ke4:
+    display_name: 迪卢克
+    author: 红血球AE3803
+    version: "2.0"
+    source_url: https://www.ai-hobbyist.com
+    install_dir: di2_lu2_ke4
+    singer_type: diffsinger
+    status: documented_local
+    use_lang_id: false
+    num_lang: 1
+    trained_languages: [zh]
+    untrained_languages: [en, ja, ko]
+    experimental_languages: []
+    dictionary_languages: [en, ja, ko, zh]
+    languages: [zh]
+    roles: [tenor, baritone, bass]
+    role_notes: 中文单语；词典含 en/ja/ko 引用但未训练，非中文语言不做能力承诺。
+    recommended_range_midi: [40, 78]
+    voice_colors: [""]
+    credit: "Voicebank: 迪卢克 (红血球AE3803)"
+    license: 本地声库目录未附授权文件；再分发与商用条款未核实
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      词典含 en/ja/ko/zh，但 use_lang_id=false，非中文语言训练状态未核实，默认仅按中文声库使用。
+      recommended_range_midi 为男声保守估算，待试听实测复核。
+  jiu3_tiao2_sha1_luo2:
+    display_name: 九条裟罗
+    author: 红血球AE3803
+    version: "2.0"
+    source_url: https://www.ai-hobbyist.com
+    install_dir: jiu3_tiao2_sha1_luo2
+    singer_type: diffsinger
+    status: documented_local
+    use_lang_id: false
+    num_lang: 1
+    trained_languages: [zh]
+    untrained_languages: [en, ja, ko]
+    experimental_languages: []
+    dictionary_languages: [en, ja, ko, zh]
+    languages: [zh]
+    roles: [soprano, alto]
+    role_notes: 中文单语；词典含 en/ja/ko 引用但未训练，非中文语言不做能力承诺。
+    recommended_range_midi: [55, 86]
+    voice_colors: [""]
+    credit: "Voicebank: 九条裟罗 (红血球AE3803)"
+    license: 本地声库目录未附授权文件；再分发与商用条款未核实
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      词典含 en/ja/ko/zh，但 use_lang_id=false，非中文语言训练状态未核实，默认仅按中文声库使用。
+      recommended_range_midi 为女声保守估算，待试听实测复核。
+  na4_wei2_lai2_te4:
+    display_name: 那维莱特
+    author: 红血球AE3803
+    version: "2.0"
+    source_url: https://www.ai-hobbyist.com
+    install_dir: na4_wei2_lai2_te4
+    singer_type: diffsinger
+    status: documented_local
+    use_lang_id: false
+    num_lang: 1
+    trained_languages: [zh]
+    untrained_languages: [en, ja, ko]
+    experimental_languages: []
+    dictionary_languages: [en, ja, ko, zh]
+    languages: [zh]
+    roles: [tenor, baritone, bass]
+    role_notes: 中文单语；词典含 en/ja/ko 引用但未训练，非中文语言不做能力承诺。
+    recommended_range_midi: [40, 78]
+    voice_colors: [""]
+    credit: "Voicebank: 那维莱特 (红血球AE3803)"
+    license: 本地声库目录未附授权文件；再分发与商用条款未核实
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      词典含 en/ja/ko/zh，但 use_lang_id=false，非中文语言训练状态未核实，默认仅按中文声库使用。
+      recommended_range_midi 为男声保守估算，待试听实测复核。
+  ning2_guang1:
+    display_name: 凝光
+    author: 红血球AE3803
+    version: "2.0"
+    source_url: https://www.ai-hobbyist.com
+    install_dir: ning2_guang1
+    singer_type: diffsinger
+    status: documented_local
+    use_lang_id: false
+    num_lang: 1
+    trained_languages: [zh]
+    untrained_languages: [en, ja, ko]
+    experimental_languages: []
+    dictionary_languages: [en, ja, ko, zh]
+    languages: [zh]
+    roles: [soprano, alto]
+    role_notes: 中文单语；词典含 en/ja/ko 引用但未训练，非中文语言不做能力承诺。
+    recommended_range_midi: [55, 86]
+    voice_colors: [""]
+    credit: "Voicebank: 凝光 (红血球AE3803)"
+    license: 本地声库目录未附授权文件；再分发与商用条款未核实
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      词典含 en/ja/ko/zh，但 use_lang_id=false，非中文语言训练状态未核实，默认仅按中文声库使用。
+      recommended_range_midi 为女声保守估算，待试听实测复核。
+  wen1_di2:
+    display_name: 温迪
+    author: 红血球AE3803
+    version: "2.0"
+    source_url: https://www.ai-hobbyist.com
+    install_dir: wen1_di2
+    singer_type: diffsinger
+    status: documented_local
+    use_lang_id: false
+    num_lang: 1
+    trained_languages: [zh]
+    untrained_languages: [en, ja, ko]
+    experimental_languages: []
+    dictionary_languages: [en, ja, ko, zh]
+    languages: [zh]
+    roles: [tenor, baritone, bass]
+    role_notes: 中文单语；词典含 en/ja/ko 引用但未训练，非中文语言不做能力承诺。
+    recommended_range_midi: [40, 78]
+    voice_colors: [""]
+    credit: "Voicebank: 温迪 (红血球AE3803)"
+    license: 本地声库目录未附授权文件；再分发与商用条款未核实
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      词典含 en/ja/ko/zh，但 use_lang_id=false，非中文语言训练状态未核实，默认仅按中文声库使用。
+      recommended_range_midi 为男声保守估算，待试听实测复核。
+  xiao1:
+    display_name: 魈
+    author: 红血球AE3803
+    version: "2.0"
+    source_url: https://www.ai-hobbyist.com
+    install_dir: xiao1
+    singer_type: diffsinger
+    status: documented_local
+    use_lang_id: false
+    num_lang: 1
+    trained_languages: [zh]
+    untrained_languages: [en, ja, ko]
+    experimental_languages: []
+    dictionary_languages: [en, ja, ko, zh]
+    languages: [zh]
+    roles: [tenor, baritone, bass]
+    role_notes: 中文单语；词典含 en/ja/ko 引用但未训练，非中文语言不做能力承诺。
+    recommended_range_midi: [40, 78]
+    voice_colors: [""]
+    credit: "Voicebank: 魈 (红血球AE3803)"
+    license: 本地声库目录未附授权文件；再分发与商用条款未核实
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      词典含 en/ja/ko/zh，但 use_lang_id=false，非中文语言训练状态未核实，默认仅按中文声库使用。
+      recommended_range_midi 为男声保守估算，待试听实测复核。
+  zhong1_li2:
+    display_name: 钟离
+    author: 红血球AE3803
+    version: "2.0"
+    source_url: https://www.ai-hobbyist.com
+    install_dir: zhong1_li2
+    singer_type: diffsinger
+    status: documented_local
+    use_lang_id: false
+    num_lang: 1
+    trained_languages: [zh]
+    untrained_languages: [en, ja, ko]
+    experimental_languages: []
+    dictionary_languages: [en, ja, ko, zh]
+    languages: [zh]
+    roles: [tenor, baritone, bass]
+    role_notes: 中文单语；词典含 en/ja/ko 引用但未训练，非中文语言不做能力承诺。
+    recommended_range_midi: [40, 78]
+    voice_colors: [""]
+    credit: "Voicebank: 钟离 (红血球AE3803)"
+    license: 本地声库目录未附授权文件；再分发与商用条款未核实
+    redistributable: false
+    release_policy: local_only
+    commercial_use: false
+    notes: >-
+      词典含 en/ja/ko/zh，但 use_lang_id=false，非中文语言训练状态未核实，默认仅按中文声库使用。
+      recommended_range_midi 为男声保守估算，待试听实测复核。
+voice_plans:
+  default_notes: 非中文语言优先选用支持该语言的多语声库；中文沿用既有逐声部配置。
+  default_by_language:
+    trained_chiaki: [en, ja, es, fr, de, it, ko, pt, ru]
+    untrained_with_external_phonemizer: [la]
+    chinese: 中文沿用本地逐声部 voices 计划，不调用多语库兜底。

@@ -1,0 +1,17 @@
+/content/
+/config/config.yaml
+/runtime/
+/out/
+.env
+.venv/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+node_modules/
+*.log
+.DS_Store
+
+AGENTS.md
+.shareagent/

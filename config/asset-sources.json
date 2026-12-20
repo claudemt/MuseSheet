@@ -1,0 +1,73 @@
+{
+  "release_base": "",
+  "components": [
+    {
+      "name": "python",
+      "kind": "url",
+      "file": "python.tar.gz",
+      "format": "tar.gz",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260510/cpython-3.13.13%2B20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+      "sha256": "e1d52e7b6707a04942970e120c298f0cfa36c138177ae4d5d5ea176f6a3cd834",
+      "dest": "assets/editor-python",
+      "marker": "python.exe"
+    },
+    {
+      "name": "openutau-portable-runtime",
+      "kind": "release",
+      "file": "openutau-portable-runtime.zip",
+      "dest": "assets/runtime",
+      "marker": "dotnet.exe"
+    },
+    {
+      "name": "openutau-headless",
+      "kind": "release",
+      "file": "openutau-headless.zip",
+      "dest": "assets/openutau",
+      "marker": "OpenUtau.dll"
+    },
+    {
+      "name": "musescore3-portable",
+      "kind": "release",
+      "file": "musescore3-portable.zip",
+      "format": "exe",
+      "url": "https://github.com/musescore/MuseScore/releases/download/v3.6.2/MuseScorePortable-3.6.2.548021803-x86.paf.exe",
+      "dest": "assets/bin",
+      "marker": "MuseScore3_Portable/bin/MuseScore3.exe"
+    },
+    {
+      "name": "fluidsynth",
+      "kind": "url",
+      "file": "fluidsynth.zip",
+      "url": "https://github.com/FluidSynth/fluidsynth/releases/download/v2.6.3/fluidsynth-v2.6.3-win10-x64-cpp11.zip",
+      "sha256": "5522023a247de0e7d27c7678733d5abe7a591ef3b5fa400a520b8b50e0ae3791",
+      "dest": "assets/fluidsynth",
+      "marker": "bin/fluidsynth.exe"
+    },
+    {
+      "name": "sfizz",
+      "kind": "url",
+      "file": "sfizz.zip",
+      "url": "https://github.com/sfztools/sfizz/releases/download/1.2.3/sfizz-1.2.3-win64.zip",
+      "source_dir": "bin/Release",
+      "dest": "assets/sfizz",
+      "marker": "sfizz_render.exe"
+    },
+    {
+      "name": "ffmpeg",
+      "kind": "url",
+      "file": "ffmpeg.zip",
+      "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip",
+      "dest": "assets/ffmpeg",
+      "marker": "ffmpeg.exe",
+      "pick": "bin/ffmpeg.exe"
+    },
+    {
+      "name": "piano-sfz",
+      "kind": "url",
+      "file": "piano-sfz.zip",
+      "url": "https://github.com/sfzinstruments/SplendidGrandPiano/archive/refs/heads/master.zip",
+      "dest": "assets/piano",
+      "marker": "Splendid Grand Piano.sfz"
+    }
+  ]
+}

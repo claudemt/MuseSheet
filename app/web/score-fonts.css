@@ -1,0 +1,36 @@
+@font-face {
+  font-family: "MuseSheet Serif";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Noto Serif");
+}
+
+@font-face {
+  font-family: "MuseSheet Serif";
+  src: local("Times New Roman Bold"), local("Liberation Serif Bold"), local("Noto Serif Bold");
+  font-weight: 700;
+}
+
+@font-face {
+  font-family: "MuseSheet Serif";
+  src: local("Times New Roman Italic"), local("Liberation Serif Italic"), local("Noto Serif Italic");
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "MuseSheet Serif";
+  src: local("Times New Roman Bold Italic"), local("Liberation Serif Bold Italic"), local("Noto Serif Bold Italic");
+  font-style: italic;
+  font-weight: 700;
+}
+
+@font-face {
+  font-family: "MuseSheet Serif";
+  src: local("SimSun"), local("Songti SC Regular"), local("Noto Serif SC"), local("Noto Serif CJK SC");
+  unicode-range: U+2E80-303F, U+3100-312F, U+31C0-31EF, U+3200-33FF, U+3400-4DBF,
+    U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+20000-323AF;
+}
+
+@font-face {
+  font-family: "Bravura";
+  src: url("./vendor/Bravura.woff2") format("woff2");
+  unicode-range: U+E650-E651, U+E655, U+E659-E65A;
+}

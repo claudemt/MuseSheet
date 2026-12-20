@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MuseSheet</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/shareagent/shareagent.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/vendor/shareagent/shareagent.js"></script>
+  <script src="/vendor/osmd.js" defer></script>
+  <script type="module" src="/editor.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="MuseSheet">
+      <svg viewBox="0 0 32 32" aria-hidden="true" class="logo">
+        <path d="M6 10h20M6 16h20M6 22h20" fill="none" stroke="currentColor" opacity=".45"/>
+        <path d="M13 22v-11l11-3v11M13 22c0 1.5-2 2.5-4 2.5S6 24 6 23s2-2.5 4-2.5h3zm11-3c0 1.5-2 2.5-4 2.5S17 21 17 20s2-2.5 4-2.5h3z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="project">
+      <button type="button" id="library-button" title="打开曲库 (Ctrl+O)" aria-haspopup="dialog">
+        <span id="library-title">曲库</span><span aria-hidden="true">▾</span>
+      </button>
+      <span class="save-state" id="save-state" hidden></span>
+    </div>
+    <div id="transport" class="transport" inert>
+      <div class="transport-controls">
+        <button type="button" id="play-button" class="play-button" aria-label="播放 (空格 / P)" title="播放 (空格 / P)">▶</button>
+        <details class="popover track-popover" id="track-menu">
+          <summary class="button icon-control icon-menu" title="试听声部" aria-label="试听声部">
+            <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#monitor"/></svg>
+            <svg class="ui-icon menu-arrow" aria-hidden="true"><use href="/ui-icons.svg#down"/></svg>
+          </summary>
+          <div id="track-list" class="menu"></div>
+        </details>
+      </div>
+    </div>
+    <div class="top-tools">
+      <div class="location-group" role="group" aria-label="翻页">
+        <button type="button" id="prev-page" class="icon-button" aria-label="上一页" title="上一页">‹</button>
+        <button type="button" id="next-page" class="icon-button" aria-label="下一页" title="下一页">›</button>
+      </div>
+      <div class="location-group score-zoom" role="group" aria-label="谱面缩放">
+        <button type="button" id="zoom-out" class="icon-button" aria-label="缩小谱面" title="缩小谱面 (Ctrl+−)">−</button>
+        <button type="button" id="zoom-reset" aria-label="恢复 100%" title="恢复 100% (Ctrl+0)">100%</button>
+        <button type="button" id="zoom-in" class="icon-button" aria-label="放大谱面" title="放大谱面 (Ctrl++)">+</button>
+        <button type="button" id="zoom-fit" class="icon-control" title="整页" aria-label="整页" aria-pressed="false">
+          <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#fit-page"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="help-button" type="button" class="icon-control subtle" title="帮助 (F1)" aria-label="帮助">
+        <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#help"/></svg>
+      </button>
+      <button id="original-button" type="button" class="icon-control subtle" title="原谱" aria-label="原谱" aria-pressed="false" disabled>
+        <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#original"/></svg>
+      </button>
+      <button id="ai-button" type="button" class="icon-control subtle" title="AI助手" aria-label="AI助手" aria-pressed="false">
+        <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#spark"/></svg>
+        <span id="ai-badge" class="tool-badge" aria-hidden="true" hidden></span>
+      </button>
+      <button id="reload-button" type="button" class="icon-control subtle" title="重载 MusicXML" aria-label="重载">
+        <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#reload"/></svg>
+      </button>
+      <details id="export-menu" class="popover">
+        <summary class="button icon-control icon-menu subtle" title="导出" aria-label="导出" aria-disabled="true">
+          <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#download"/></svg>
+          <svg class="ui-icon menu-arrow" aria-hidden="true"><use href="/ui-icons.svg#down"/></svg>
+        </summary>
+        <div class="menu export-menu">
+          <label><input type="checkbox" data-export-format="pdf" checked>PDF</label>
+          <label><input type="checkbox" data-export-format="mp3" checked>MP3</label>
+          <label><input type="checkbox" data-export-format="mp4" checked>MP4</label>
+          <label><input type="checkbox" data-export-format="midi" checked>MIDI</label>
+          <button type="button" id="export-run" class="primary">导出</button>
+        </div>
+      </details>
+      <button type="button" id="save-button" class="primary icon-control" title="保存 (Ctrl+S)" aria-label="保存" disabled>
+        <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#save"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workstation">
+    <section class="editor-zone" aria-label="乐谱编辑">
+      <div id="toolbars" class="toolbars" inert>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button type="button" id="undo-button" class="icon-control" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled>
+              <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#undo"/></svg>
+            </button>
+            <button type="button" id="redo-button" class="icon-control" title="重做 (Ctrl+Shift+Z)" aria-label="重做" disabled>
+              <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#redo"/></svg>
+            </button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="entry-toggle" class="icon-control" title="录入 (N)" aria-label="录入" aria-pressed="false">
+              <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#entry"/></svg>
+            </button>
+            <button type="button" id="keypad-button" class="icon-control" title="小键盘 (Ctrl+Alt+K / F7–F12)" aria-label="小键盘" aria-pressed="false" aria-controls="keypad">
+              <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#keypad"/></svg>
+            </button>
+            <button type="button" id="lyrics-button" class="icon-control" title="歌词编辑 (Ctrl+L)" aria-label="歌词编辑" aria-pressed="false">
+              <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#lyrics"/></svg>
+            </button>
+            <details id="staff-menu" class="popover">
+              <summary class="button icon-control icon-menu" title="声部" aria-label="声部">
+                <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#staves"/></svg>
+                <svg class="ui-icon menu-arrow" aria-hidden="true"><use href="/ui-icons.svg#down"/></svg>
+              </summary>
+              <div class="menu staff-menu">
+                <label><input type="checkbox" id="all-staves" checked>全选</label>
+                <div id="staff-options"></div>
+              </div>
+            </details>
+          </div>
+          <div class="toolbar-group score-tools">
+            <details id="structure-menu" class="popover">
+              <summary class="button icon-control" title="结构" aria-label="结构">
+                <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#structure"/></svg>
+              </summary>
+              <div class="menu structure-grid">
+                <button type="button" data-structure="repeat" title="反复所选小节" aria-label="反复所选小节">𝄆 𝄇</button>
+                <button type="button" data-structure="ending-1" title="第一反复房" aria-label="第一反复房"><span class="volta-icon">1.</span></button>
+                <button type="button" data-structure="ending-2" title="第二反复房" aria-label="第二反复房"><span class="volta-icon">2.</span></button>
+                <button type="button" data-structure="double" title="双小节线" aria-label="双小节线">𝄁</button>
+                <button type="button" data-structure="final" title="终止线" aria-label="终止线">𝄂</button>
+                <button type="button" data-structure="segno" title="反复起点（Segno）" aria-label="反复起点">𝄋</button>
+                <button type="button" data-structure="fine" title="结束处（Fine）" aria-label="结束处"><i>Fine</i></button>
+                <button type="button" data-structure="coda" title="尾声（Coda）" aria-label="尾声">𝄌</button>
+                <button type="button" data-structure="to-coda" title="跳到尾声" aria-label="跳到尾声">→𝄌</button>
+                <button type="button" data-structure="dc-fine" title="从头反复至 Fine" aria-label="从头反复至 Fine"><small>D.C. ↗</small></button>
+                <button type="button" data-structure="ds-fine" title="从反复起点至 Fine" aria-label="从反复起点至 Fine"><small>D.S. ↗</small></button>
+                <button type="button" data-structure="dc-coda" title="从头反复并跳到尾声" aria-label="从头反复并跳到尾声"><small>D.C.</small>𝄌</button>
+                <button type="button" data-structure="ds-coda" title="从反复起点并跳到尾声" aria-label="从反复起点并跳到尾声"><small>D.S.</small>𝄌</button>
+                <button type="button" data-structure="clear" title="清除选区反复与跳转" aria-label="清除选区反复与跳转">⌫</button>
+              </div>
+            </details>
+            <details id="transpose-menu" class="popover">
+              <summary class="button icon-menu" title="整曲移调 (Alt+Shift+↑/↓)" aria-label="整曲移调">移调</summary>
+              <div class="menu transpose-menu">
+                <div class="transpose-row">
+                  <label for="transpose-delta">半音数</label>
+                  <input id="transpose-delta" type="number" min="1" max="12" step="1" value="1" aria-label="整曲移调半音数">
+                  <button type="button" id="transpose-down" title="全曲降调（按所选半音数，默认降半音）">降 ♭</button>
+                  <button type="button" id="transpose-up" title="全曲升调（按所选半音数，默认升半音）">升 ♯</button>
+                </div>
+                <div class="transpose-row">
+                  <label for="transpose-key">目标调</label>
+                  <select id="transpose-key">
+                    <option value="-7">C♭</option><option value="-6">G♭</option><option value="-5">D♭</option>
+                    <option value="-4">A♭</option><option value="-3">E♭</option><option value="-2">B♭</option>
+                    <option value="-1">F</option><option value="0">C</option><option value="1">G</option>
+                    <option value="2">D</option><option value="3">A</option><option value="4">E</option>
+                    <option value="5">B</option><option value="6">F♯</option><option value="7">C♯</option>
+                  </select>
+                  <button type="button" id="transpose-key-apply">移到此调</button>
+                </div>
+                <p class="transpose-note">作用于全曲所有声部；Alt+Shift+↑/↓ 升降半音，Ctrl+Z 撤销。</p>
+              </div>
+            </details>
+            <button type="button" class="icon-control" data-quick-edit="metadata" title="标题" aria-label="标题">
+              <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#heading"/></svg>
+            </button>
+            <button type="button" id="instruments-button" class="icon-control" title="乐器" aria-label="乐器">
+              <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#instrument"/></svg>
+            </button>
+            <button type="button" id="midi-device-button" class="icon-control" title="连接 MIDI 键盘" aria-label="MIDI 键盘" aria-pressed="false">
+              <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#midi"/></svg>
+            </button>
+            <button type="button" id="audit-button" class="icon-control" title="审查" aria-label="审查" aria-pressed="false">
+              <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#review"/></svg>
+              <span id="audit-count" class="tool-badge" aria-hidden="true" hidden></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="ai-preview-banner" class="ai-preview-banner" role="status" aria-live="polite" hidden>
+        <span class="ai-preview-dot" aria-hidden="true"></span>
+        <strong id="ai-preview-title">待确认的 AI 修改</strong>
+        <span id="ai-preview-text" class="ai-preview-text"></span>
+        <span id="ai-preview-state" class="ai-preview-state">尚未应用</span>
+        <span class="ai-preview-note">AI 修改预览 · 尚未应用 · 只读</span>
+      </div>
+      <div id="viewport" class="viewport" tabindex="0" aria-label="五线谱">
+        <div id="score-message" class="empty">
+        </div>
+        <article id="paper" class="paper" hidden>
+          <h1 id="score-title" class="sr-only"></h1>
+          <div id="notation"></div>
+        </article>
+      </div>
+      <section id="keypad" class="entry-keypad" aria-label="小键盘" hidden>
+        <div class="keypad-header" id="keypad-header">
+          <span class="keypad-heading">
+            <span class="keypad-grip" aria-hidden="true"></span>
+          </span>
+          <div class="keypad-tools" role="group" aria-label="小键盘操作">
+            <button type="button" data-keypad-action="undo" title="撤销 (Ctrl+Z)" aria-label="撤销">↶</button>
+            <button type="button" data-keypad-action="redo" title="重做 (Ctrl+Shift+Z)" aria-label="重做">↷</button>
+            <button type="button" data-keypad-action="delete" title="删除所选 (Delete)" aria-label="删除所选">⌫</button>
+            <button type="button" id="keypad-cycle-prev" title="上一组小键盘" aria-label="上一组小键盘">‹</button>
+            <button type="button" id="keypad-cycle-next" title="下一组小键盘" aria-label="下一组小键盘">›</button>
+            <button type="button" id="close-keypad" aria-label="收起小键盘" title="收起小键盘">×</button>
+          </div>
+        </div>
+        <div class="keypad-tabs" role="tablist" aria-label="小键盘分类">
+          <button type="button" role="tab" data-keypad-tab="common" title="普通音符 (F7)" aria-selected="true"><span>♩</span></button>
+          <button type="button" role="tab" data-keypad-tab="more" title="更多音符 (F8)" aria-selected="false"><span>⋮</span></button>
+          <button type="button" role="tab" data-keypad-tab="beams" title="符杠与震音 (F9)" aria-selected="false"><span>♫</span></button>
+          <button type="button" role="tab" data-keypad-tab="marks" title="演奏记号 (F10)" aria-selected="false"><span>𝄐</span></button>
+          <button type="button" role="tab" data-keypad-tab="jazz" title="爵士 (F11)" aria-selected="false"><span>♬</span></button>
+          <button type="button" role="tab" data-keypad-tab="accidentals" title="变音记号 (F12)" aria-selected="false"><span>♯</span></button>
+          <button type="button" role="tab" data-keypad-tab="lines" title="线条与八度" aria-selected="false"><span>⌒</span></button>
+          <button type="button" role="tab" data-keypad-tab="dynamics" title="力度与表情" aria-selected="false"><span class="kp-dynamic">f</span></button>
+        </div>
+        <div class="keypad-panels">
+          <div class="keypad-panel" data-keypad-panel="common" role="tabpanel" aria-label="普通音符 F7">
+            <div class="numpad-board" role="group" aria-label="普通音符 F7">
+              <span class="numpad-brand" aria-hidden="true"><b>F7</b><small>普通</small></span>
+              <button type="button" data-keypad-key="NumpadDivide" data-key-label="/" data-keypad-mark="accent" title="重音 (小键盘 /)" aria-label="重音"><span>&gt;</span></button>
+              <button type="button" data-keypad-key="NumpadMultiply" data-key-label="*" data-keypad-mark="staccato" title="跳音 (小键盘 *)" aria-label="跳音"><span>•</span></button>
+              <button type="button" data-keypad-key="NumpadSubtract" data-key-label="−" data-keypad-mark="tenuto" title="保持音 (小键盘 −)" aria-label="保持音"><span>–</span></button>
+              <button type="button" data-keypad-key="Numpad7" data-key-label="7" data-accidental="0" title="还原号 (小键盘 7)" aria-label="还原号"><span>♮</span></button>
+              <button type="button" data-keypad-key="Numpad8" data-key-label="8" data-accidental="1" title="升号 (小键盘 8)" aria-label="升号"><span>♯</span></button>
+              <button type="button" data-keypad-key="Numpad9" data-key-label="9" data-accidental="-1" title="降号 (小键盘 9)" aria-label="降号"><span>♭</span></button>
+              <button type="button" data-keypad-key="Numpad4" data-key-label="4" data-duration="5" title="四分音符 (小键盘 4)" aria-label="四分音符"><span>♩</span></button>
+              <button type="button" data-keypad-key="Numpad5" data-key-label="5" data-duration="6" title="二分音符 (小键盘 5)" aria-label="二分音符"><span>𝅗𝅥</span></button>
+              <button type="button" data-keypad-key="Numpad6" data-key-label="6" data-duration="7" title="全音符 (小键盘 6)" aria-label="全音符"><span>𝅝</span></button>
+              <button type="button" data-keypad-key="Numpad1" data-key-label="1" data-duration="2" title="三十二分音符 (小键盘 1)" aria-label="三十二分音符"><span>𝅘𝅥𝅰</span></button>
+              <button type="button" data-keypad-key="Numpad2" data-key-label="2" data-duration="3" title="十六分音符 (小键盘 2)" aria-label="十六分音符"><span>𝅘𝅥𝅯</span></button>
+              <button type="button" data-keypad-key="Numpad3" data-key-label="3" data-duration="4" title="八分音符 (小键盘 3)" aria-label="八分音符"><span>♪</span></button>
+              <button type="button" data-keypad-key="Numpad0" data-key-label="0" data-keypad-action="rest" title="休止符 (小键盘 0)" aria-label="休止符"><span>𝄽</span></button>
+              <button type="button" data-keypad-key="NumpadDecimal" data-key-label="." data-keypad-action="dot" title="节奏附点 (小键盘 .)" aria-label="节奏附点"><span>·</span></button>
+              <button type="button" data-keypad-key="NumpadEnter" data-key-label="↵" data-keypad-action="tie" title="同音延音线 (小键盘 Enter)" aria-label="同音延音线"><span>⌣</span></button>
+              <button type="button" data-keypad-key="NumpadAdd" data-key-label="+" data-keypad-action="cycle" title="切换下一组小键盘 (小键盘 +，Shift+ 回到普通音符)" aria-label="切换下一组小键盘"><span class="kp-cycle">⇄</span></button>
+            </div>
+          </div>
+          <div class="keypad-panel" data-keypad-panel="more" role="tabpanel" aria-label="更多音符 F8" hidden>
+            <div class="numpad-board" role="group" aria-label="更多音符 F8">
+              <span class="numpad-brand" aria-hidden="true"><b>F8</b><small>更多</small></span>
+              <button type="button" data-keypad-key="NumpadDivide" data-key-label="/" data-keypad-action="grace" title="带斜线倚音 (小键盘 /)" aria-label="带斜线倚音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-grace"/></svg></button>
+              <button type="button" data-keypad-key="NumpadMultiply" data-key-label="*" data-keypad-action="grace-plain" title="不带斜线倚音 (小键盘 *)" aria-label="不带斜线倚音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-grace-plain"/></svg></button>
+              <button type="button" data-keypad-key="NumpadSubtract" data-key-label="−" data-keypad-tuplet="2:3" title="二连音 2:3 (小键盘 −)" aria-label="二连音"><span class="kp-ratio">2:3</span></button>
+              <button type="button" data-keypad-key="Numpad7" data-key-label="7" data-duration="1" title="六十四分音符 (小键盘 7)" aria-label="六十四分音符"><span>𝅘𝅥𝅱</span></button>
+              <button type="button" data-keypad-key="Numpad8" data-key-label="8" data-duration="8" title="二全音符 (小键盘 8)" aria-label="二全音符"><span>𝅜</span></button>
+              <button type="button" data-keypad-key="Numpad9" data-key-label="9" data-keypad-tuplet="7:4" title="七连音 7:4 (小键盘 9)" aria-label="七连音"><span class="kp-ratio">7:4</span></button>
+              <button type="button" data-keypad-key="Numpad4" data-key-label="4" data-keypad-tuplet="3:2" title="三连音 3:2 (小键盘 4)" aria-label="三连音"><span class="kp-ratio">3:2</span></button>
+              <button type="button" data-keypad-key="Numpad5" data-key-label="5" data-keypad-tuplet="4:3" title="四连音 4:3 (小键盘 5)" aria-label="四连音"><span class="kp-ratio">4:3</span></button>
+              <button type="button" data-keypad-key="Numpad6" data-key-label="6" data-keypad-tuplet="5:4" title="五连音 5:4 (小键盘 6)" aria-label="五连音"><span class="kp-ratio">5:4</span></button>
+              <button type="button" data-keypad-key="Numpad1" data-key-label="1" data-keypad-tuplet="6:4" title="六连音 6:4 (小键盘 1)" aria-label="六连音"><span class="kp-ratio">6:4</span></button>
+              <button type="button" data-keypad-key="Numpad2" data-key-label="2" data-keypad-dots="2" title="双附点 (小键盘 2)" aria-label="双附点"><span>··</span></button>
+              <button type="button" data-keypad-key="Numpad3" data-key-label="3" data-keypad-dots="3" title="三附点 (小键盘 3)" aria-label="三附点"><span>···</span></button>
+              <button type="button" data-keypad-key="Numpad0" data-key-label="0" data-keypad-dots="0" title="无附点 (小键盘 0)" aria-label="无附点"><span class="kp-mark">∅</span></button>
+              <button type="button" data-keypad-key="NumpadDecimal" data-key-label="." data-keypad-dots="1" title="单附点 (小键盘 .)" aria-label="单附点"><span>·</span></button>
+              <button type="button" data-keypad-key="NumpadEnter" data-key-label="↵" data-keypad-action="tuplet-custom" title="自定义连音组 (小键盘 Enter)" aria-label="自定义连音组"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-tuplet-custom"/></svg></button>
+              <button type="button" data-keypad-key="NumpadAdd" data-key-label="+" data-keypad-action="cycle" title="切换下一组小键盘 (小键盘 +，Shift+ 回到普通音符)" aria-label="切换下一组小键盘"><span class="kp-cycle">⇄</span></button>
+            </div>
+          </div>
+          <div class="keypad-panel" data-keypad-panel="beams" role="tabpanel" aria-label="符杠与震音 F9" hidden>
+            <div class="numpad-board" role="group" aria-label="符杠与震音 F9">
+              <span class="numpad-brand" aria-hidden="true"><b>F9</b><small>符杠</small></span>
+              <button type="button" data-keypad-key="NumpadDivide" data-key-label="/" data-keypad-span="tremolo" data-keypad-strokes="1" title="两音震音·一线 (小键盘 /)" aria-label="两音一线震音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-tremolo-1"/></svg></button>
+              <button type="button" data-keypad-key="NumpadMultiply" data-key-label="*" data-keypad-span="tremolo" data-keypad-strokes="2" title="两音震音·二线 (小键盘 *)" aria-label="两音二线震音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-tremolo-2"/></svg></button>
+              <button type="button" data-keypad-key="NumpadSubtract" data-key-label="−" data-keypad-span="tremolo" data-keypad-strokes="4" title="两音震音·四线 (小键盘 −)" aria-label="两音四线震音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-tremolo-4"/></svg></button>
+              <button type="button" data-keypad-key="Numpad7" data-key-label="7" data-keypad-action="rebeam" title="按拍重分符杠 (小键盘 7)" aria-label="按拍重分符杠"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-rebeam"/></svg></button>
+              <button type="button" data-keypad-key="Numpad8" data-key-label="8" data-keypad-action="fill" title="补全缺失符杠 (小键盘 8)" aria-label="补全缺失符杠"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-fillbeam"/></svg></button>
+              <button type="button" data-keypad-key="Numpad9" data-key-label="9" data-keypad-span="tremolo" data-keypad-strokes="3" title="两音震音·三线 (小键盘 9)" aria-label="两音三线震音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-tremolo-3"/></svg></button>
+              <button type="button" data-keypad-key="Numpad4" data-key-label="4" data-keypad-mark="tremolo" data-keypad-strokes="1" title="单音一线震音 (小键盘 4)" aria-label="单音一线震音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-tremolo-1"/></svg></button>
+              <button type="button" data-keypad-key="Numpad5" data-key-label="5" data-keypad-mark="tremolo" data-keypad-strokes="2" title="单音二线震音 (小键盘 5)" aria-label="单音二线震音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-tremolo-2"/></svg></button>
+              <button type="button" data-keypad-key="Numpad6" data-key-label="6" data-keypad-mark="tremolo" data-keypad-strokes="3" title="单音三线震音 (小键盘 6)" aria-label="单音三线震音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-tremolo-3"/></svg></button>
+              <button type="button" data-keypad-key="Numpad1" data-key-label="1" data-keypad-mark="tremolo" data-keypad-strokes="4" title="单音四线震音 (小键盘 1)" aria-label="单音四线震音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-tremolo-4"/></svg></button>
+              <span class="numpad-blank" data-keypad-key="Numpad2" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="Numpad3" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="Numpad0" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="NumpadDecimal" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="NumpadEnter" aria-hidden="true"></span>
+              <button type="button" data-keypad-key="NumpadAdd" data-key-label="+" data-keypad-action="cycle" title="切换下一组小键盘 (小键盘 +，Shift+ 回到普通音符)" aria-label="切换下一组小键盘"><span class="kp-cycle">⇄</span></button>
+            </div>
+          </div>
+          <div class="keypad-panel" data-keypad-panel="marks" role="tabpanel" aria-label="演奏记号 F10" hidden>
+            <div class="numpad-board" role="group" aria-label="演奏记号 F10">
+              <span class="numpad-brand" aria-hidden="true"><b>F10</b><small>记号</small></span>
+              <button type="button" data-keypad-key="NumpadDivide" data-key-label="/" data-keypad-mark="accent" title="重音 (小键盘 /)" aria-label="重音"><span>&gt;</span></button>
+              <button type="button" data-keypad-key="NumpadMultiply" data-key-label="*" data-keypad-mark="staccato" title="跳音 (小键盘 *)" aria-label="跳音"><span>•</span></button>
+              <button type="button" data-keypad-key="NumpadSubtract" data-key-label="−" data-keypad-mark="tenuto" title="保持音 (小键盘 −)" aria-label="保持音"><span>–</span></button>
+              <button type="button" data-keypad-key="Numpad7" data-key-label="7" data-keypad-mark="staccatissimo" title="极短跳音 (小键盘 7)" aria-label="极短跳音"><span>▾</span></button>
+              <button type="button" data-keypad-key="Numpad8" data-key-label="8" data-keypad-mark="strong-accent" title="强重音 (小键盘 8)" aria-label="强重音"><span>∧</span></button>
+              <button type="button" data-keypad-key="Numpad9" data-key-label="9" data-keypad-mark="fermata" title="延长号 (小键盘 9)" aria-label="延长号"><span>𝄐</span></button>
+              <button type="button" data-keypad-key="Numpad4" data-key-label="4" data-keypad-mark="trill-mark" title="颤音 (小键盘 4)" aria-label="颤音"><span class="kp-mark">tr</span></button>
+              <button type="button" data-keypad-key="Numpad5" data-key-label="5" data-keypad-mark="mordent" title="波音 (小键盘 5)" aria-label="波音"><span class="kp-mark">m↓</span></button>
+              <button type="button" data-keypad-key="Numpad6" data-key-label="6" data-keypad-mark="inverted-mordent" title="逆波音 (小键盘 6)" aria-label="逆波音"><span class="kp-mark">m↑</span></button>
+              <button type="button" data-keypad-key="Numpad1" data-key-label="1" data-keypad-mark="turn" title="回音 (小键盘 1)" aria-label="回音"><span>↻</span></button>
+              <button type="button" data-keypad-key="Numpad2" data-key-label="2" data-keypad-mark="inverted-turn" title="逆回音 (小键盘 2)" aria-label="逆回音"><span>↺</span></button>
+              <button type="button" data-keypad-key="Numpad3" data-key-label="3" data-keypad-mark="delayed-turn" title="延迟回音 (小键盘 3)" aria-label="延迟回音"><span class="kp-mark">·↻</span></button>
+              <button type="button" data-keypad-key="Numpad0" data-key-label="0" data-keypad-mark="arpeggiate" title="琶音 (小键盘 0)" aria-label="琶音"><svg class="kp-icon" aria-hidden="true"><path d="M12 21q-6-2 0-5t0-4t0-4t0-5"/></svg></button>
+              <button type="button" data-keypad-key="NumpadDecimal" data-key-label="." data-keypad-mark="non-arpeggiate" title="非琶音 (小键盘 .)" aria-label="非琶音"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-non-arpeggiate"/></svg></button>
+              <button type="button" data-keypad-key="NumpadEnter" data-key-label="↵" data-keypad-mark="breath-mark" title="换气记号 (小键盘 Enter)" aria-label="换气记号"><span>,</span></button>
+              <button type="button" data-keypad-key="NumpadAdd" data-key-label="+" data-keypad-action="cycle" title="切换下一组小键盘 (小键盘 +，Shift+ 回到普通音符)" aria-label="切换下一组小键盘"><span class="kp-cycle">⇄</span></button>
+            </div>
+          </div>
+          <div class="keypad-panel" data-keypad-panel="jazz" role="tabpanel" aria-label="爵士 F11" hidden>
+            <div class="numpad-board" role="group" aria-label="爵士 F11">
+              <span class="numpad-brand" aria-hidden="true"><b>F11</b><small>爵士</small></span>
+              <button type="button" data-keypad-key="NumpadDivide" data-key-label="/" data-keypad-mark="falloff" title="下滑音 (小键盘 /)" aria-label="下滑音"><span>↘</span></button>
+              <button type="button" data-keypad-key="NumpadMultiply" data-key-label="*" data-keypad-mark="doit" title="上滑音 (小键盘 *)" aria-label="上滑音"><span>↗</span></button>
+              <button type="button" data-keypad-key="NumpadSubtract" data-key-label="−" data-keypad-mark="caesura" title="停顿记号 (小键盘 −)" aria-label="停顿记号"><span>//</span></button>
+              <button type="button" data-keypad-key="Numpad7" data-key-label="7" data-keypad-mark="spiccato" title="抛弓 (小键盘 7)" aria-label="抛弓"><span class="kp-mark">•↗</span></button>
+              <button type="button" data-keypad-key="Numpad8" data-key-label="8" data-keypad-mark="detached-legato" title="分句保持音 (小键盘 8)" aria-label="分句保持音"><span class="kp-mark">–•</span></button>
+              <button type="button" data-keypad-key="Numpad9" data-key-label="9" data-keypad-span="glissando" title="滑音线 (小键盘 9)" aria-label="滑音线"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-glissando"/></svg></button>
+              <button type="button" data-keypad-key="Numpad4" data-key-label="4" data-keypad-action="repeat-start" title="反复开始小节线 (小键盘 4)" aria-label="反复开始">𝄆</button>
+              <button type="button" data-keypad-key="Numpad5" data-key-label="5" data-keypad-action="repeat-end" title="反复结束小节线 (小键盘 5)" aria-label="反复结束">𝄇</button>
+              <button type="button" data-keypad-key="Numpad6" data-key-label="6" data-keypad-span="slide" title="滑奏线 (小键盘 6)" aria-label="滑奏线"><svg class="kp-icon" aria-hidden="true"><use href="/ui-icons.svg#kp-slide"/></svg></button>
+              <button type="button" data-keypad-key="Numpad1" data-key-label="1" data-keypad-action="ending-1" title="第一反复房 (小键盘 1)" aria-label="第一反复房"><span class="volta-icon">1.</span></button>
+              <button type="button" data-keypad-key="Numpad2" data-key-label="2" data-keypad-action="ending-2" title="第二反复房 (小键盘 2)" aria-label="第二反复房"><span class="volta-icon">2.</span></button>
+              <span class="numpad-blank" data-keypad-key="Numpad3" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="Numpad0" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="NumpadDecimal" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="NumpadEnter" aria-hidden="true"></span>
+              <button type="button" data-keypad-key="NumpadAdd" data-key-label="+" data-keypad-action="cycle" title="切换下一组小键盘 (小键盘 +，Shift+ 回到普通音符)" aria-label="切换下一组小键盘"><span class="kp-cycle">⇄</span></button>
+            </div>
+          </div>
+          <div class="keypad-panel" data-keypad-panel="accidentals" role="tabpanel" aria-label="变音记号 F12" hidden>
+            <div class="numpad-board" role="group" aria-label="变音记号 F12">
+              <span class="numpad-brand" aria-hidden="true"><b>F12</b><small>变音</small></span>
+              <span class="numpad-blank" data-keypad-key="NumpadDivide" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="NumpadMultiply" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="NumpadSubtract" aria-hidden="true"></span>
+              <button type="button" data-keypad-key="Numpad7" data-key-label="7" data-accidental="0" title="还原号 (小键盘 7)" aria-label="还原号"><span>♮</span></button>
+              <button type="button" data-keypad-key="Numpad8" data-key-label="8" data-accidental="1" title="升号 (小键盘 8)" aria-label="升号"><span>♯</span></button>
+              <button type="button" data-keypad-key="Numpad9" data-key-label="9" data-accidental="-1" title="降号 (小键盘 9)" aria-label="降号"><span>♭</span></button>
+              <span class="numpad-blank" data-keypad-key="Numpad4" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="Numpad5" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="Numpad6" aria-hidden="true"></span>
+              <button type="button" data-keypad-key="Numpad1" data-key-label="1" data-keypad-action="respell" title="等音转换 (小键盘 1 / J)" aria-label="等音转换"><span class="kp-mark">♯⇄♭</span></button>
+              <button type="button" data-keypad-key="Numpad2" data-key-label="2" data-accidental="2" title="重升号 (小键盘 2)" aria-label="重升号"><span>𝄪</span></button>
+              <button type="button" data-keypad-key="Numpad3" data-key-label="3" data-accidental="-2" title="重降号 (小键盘 3)" aria-label="重降号"><span>𝄫</span></button>
+              <button type="button" data-keypad-key="Numpad0" data-key-label="0" data-keypad-action="clear-accidental" title="清除临时记号 (小键盘 0)" aria-label="清除临时记号"><span class="kp-slash">♯</span></button>
+              <button type="button" data-keypad-key="NumpadDecimal" data-key-label="." data-keypad-action="cautionary" title="提示临时记号 (小键盘 .)" aria-label="提示临时记号"><span class="kp-mark">⁽♯⁾</span></button>
+              <button type="button" data-keypad-key="NumpadEnter" data-key-label="↵" data-keypad-action="parentheses" title="带括号的临时记号 (小键盘 Enter)" aria-label="括号临时记号"><span class="kp-mark">(♯)</span></button>
+              <button type="button" data-keypad-key="NumpadAdd" data-key-label="+" data-keypad-action="cycle" title="切换下一组小键盘 (小键盘 +，Shift+ 回到普通音符)" aria-label="切换下一组小键盘"><span class="kp-cycle">⇄</span></button>
+            </div>
+          </div>
+          <div class="keypad-panel" data-keypad-panel="lines" role="tabpanel" aria-label="线条与八度" hidden>
+            <div class="numpad-board" role="group" aria-label="线条与八度">
+              <span class="numpad-brand" aria-hidden="true"><b>⌒</b><small>线条</small></span>
+              <button type="button" data-keypad-key="NumpadDivide" data-key-label="/" data-keypad-span="tie" title="延音线 (小键盘 /)" aria-label="延音线"><span>‿</span></button>
+              <button type="button" data-keypad-key="NumpadMultiply" data-key-label="*" data-keypad-span="slur" title="圆滑线 (小键盘 * / S)" aria-label="圆滑线"><span>⌒</span></button>
+              <span class="numpad-blank" data-keypad-key="NumpadSubtract" aria-hidden="true"></span>
+              <button type="button" data-keypad-key="Numpad7" data-key-label="7" data-keypad-span="8va" title="高八度线 8va (小键盘 7)" aria-label="高八度线"><span class="kp-mark">8va</span></button>
+              <button type="button" data-keypad-key="Numpad8" data-key-label="8" data-keypad-span="8vb" title="低八度线 8vb (小键盘 8)" aria-label="低八度线"><span class="kp-mark">8vb</span></button>
+              <button type="button" data-keypad-key="Numpad9" data-key-label="9" data-keypad-span="15ma" title="高两个八度线 15ma (小键盘 9)" aria-label="高两个八度线"><span class="kp-mark">15ma</span></button>
+              <button type="button" data-keypad-key="Numpad4" data-key-label="4" data-keypad-span="15mb" title="低两个八度线 15mb (小键盘 4)" aria-label="低两个八度线"><span class="kp-mark">15mb</span></button>
+              <button type="button" data-keypad-key="Numpad5" data-key-label="5" data-keypad-span="crescendo" title="渐强线 (小键盘 5 / H)" aria-label="渐强线"><span>＜</span></button>
+              <button type="button" data-keypad-key="Numpad6" data-key-label="6" data-keypad-span="diminuendo" title="渐弱线 (小键盘 6 / Shift+H)" aria-label="渐弱线"><span>＞</span></button>
+              <button type="button" data-keypad-key="Numpad1" data-key-label="1" data-keypad-span="pedal" title="延音踏板 (小键盘 1)" aria-label="踏板"><span class="kp-mark">Ped.</span></button>
+              <span class="numpad-blank" data-keypad-key="Numpad2" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="Numpad3" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="Numpad0" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="NumpadDecimal" aria-hidden="true"></span>
+              <span class="numpad-blank" data-keypad-key="NumpadEnter" aria-hidden="true"></span>
+              <button type="button" data-keypad-key="NumpadAdd" data-key-label="+" data-keypad-action="cycle" title="切换下一组小键盘 (小键盘 +，Shift+ 回到普通音符)" aria-label="切换下一组小键盘"><span class="kp-cycle">⇄</span></button>
+            </div>
+          </div>
+          <div class="keypad-panel" data-keypad-panel="dynamics" role="tabpanel" aria-label="力度与表情" hidden>
+            <div class="numpad-board" role="group" aria-label="力度与表情">
+              <span class="numpad-brand" aria-hidden="true"><b>f</b><small>力度</small></span>
+              <button type="button" data-keypad-key="NumpadDivide" data-key-label="/" data-keypad-dynamic="ppp" title="极弱 ppp (小键盘 /)"><span class="kp-dynamic">ppp</span></button>
+              <button type="button" data-keypad-key="NumpadMultiply" data-key-label="*" data-keypad-dynamic="pp" title="很弱 pp (小键盘 *)"><span class="kp-dynamic">pp</span></button>
+              <button type="button" data-keypad-key="NumpadSubtract" data-key-label="−" data-keypad-dynamic="p" title="弱 p (小键盘 −)"><span class="kp-dynamic">p</span></button>
+              <button type="button" data-keypad-key="Numpad7" data-key-label="7" data-keypad-dynamic="mp" title="中弱 mp (小键盘 7)"><span class="kp-dynamic">mp</span></button>
+              <button type="button" data-keypad-key="Numpad8" data-key-label="8" data-keypad-dynamic="mf" title="中强 mf (小键盘 8)"><span class="kp-dynamic">mf</span></button>
+              <button type="button" data-keypad-key="Numpad9" data-key-label="9" data-keypad-dynamic="f" title="强 f (小键盘 9)"><span class="kp-dynamic">f</span></button>
+              <button type="button" data-keypad-key="Numpad4" data-key-label="4" data-keypad-dynamic="ff" title="很强 ff (小键盘 4)"><span class="kp-dynamic">ff</span></button>
+              <button type="button" data-keypad-key="Numpad5" data-key-label="5" data-keypad-dynamic="fff" title="极强 fff (小键盘 5)"><span class="kp-dynamic">fff</span></button>
+              <button type="button" data-keypad-key="Numpad6" data-key-label="6" data-keypad-dynamic="sfz" title="突强 sfz (小键盘 6)"><span class="kp-dynamic">sfz</span></button>
+              <button type="button" data-keypad-key="Numpad1" data-key-label="1" data-keypad-action="tempo" title="速度 (小键盘 1)" aria-label="速度"><span class="kp-mark">♩=</span></button>
+              <button type="button" data-keypad-key="Numpad2" data-key-label="2" data-keypad-text="rit." title="渐慢 rit. (小键盘 2)"><span class="kp-term">rit.</span></button>
+              <button type="button" data-keypad-key="Numpad3" data-key-label="3" data-keypad-text="a tempo" title="恢复原速 a tempo (小键盘 3)"><span class="kp-term">a tempo</span></button>
+              <button type="button" data-keypad-key="Numpad0" data-key-label="0" data-keypad-text="accel." title="渐快 accel. (小键盘 0)"><span class="kp-term">accel.</span></button>
+              <button type="button" data-keypad-key="NumpadDecimal" data-key-label="." data-keypad-text="dolce" title="柔和地 dolce (小键盘 .)"><span class="kp-term">dolce</span></button>
+              <button type="button" data-keypad-key="NumpadEnter" data-key-label="↵" data-keypad-text="espress." title="富有表情地 espress. (小键盘 Enter)"><span class="kp-term">espress.</span></button>
+              <button type="button" data-keypad-key="NumpadAdd" data-key-label="+" data-keypad-action="cycle" title="切换下一组小键盘 (小键盘 +，Shift+ 回到普通音符)" aria-label="切换下一组小键盘"><span class="kp-cycle">⇄</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="keypad-resize" id="keypad-resize" title="拖动调整小键盘大小" aria-hidden="true"></div>
+      </section>
+      <button type="button" id="keypad-fab" class="keypad-fab" hidden title="打开小键盘 (Ctrl+Alt+K / F7–F12)" aria-label="打开小键盘">
+        <svg class="ui-icon" aria-hidden="true"><use href="/ui-icons.svg#keypad"/></svg>
+      </button>
+    </section>
+
+    <aside id="side-panel" class="side-panel" aria-label="侧栏" hidden>
+      <div class="side-top">
+        <button type="button" id="close-panel" class="icon-button" aria-label="关闭侧栏">×</button>
+      </div>
+      <div id="lyrics-panel" class="side-content lyrics-pane" hidden>
+        <section class="lyric-head">
+          <h2>歌词编辑</h2>
+          <div class="property-form">
+            <label for="lyric-track">声部</label>
+            <select id="lyric-track"></select>
+            <label for="lyric-verse">歌词行</label>
+            <select id="lyric-verse" aria-label="歌词行"></select>
+          </div>
+        </section>
+        <section class="lyric-batch">
+          <h3>整段填词</h3>
+          <textarea id="lyric-batch-input" rows="3" spellcheck="false"></textarea>
+          <div class="row-form">
+            <button type="button" id="lyric-batch-fill" class="primary">填入后续音符</button>
+            <label class="check-label" for="lyric-batch-skip"><input id="lyric-batch-skip" type="checkbox" checked>跳过一字多音延续位</label>
+            <span id="lyric-batch-status" class="lyric-status"></span>
+          </div>
+        </section>
+        <section class="lyric-editor">
+          <div class="lyric-options">
+            <label for="lyric-cell-syllabic">音节</label>
+            <select id="lyric-cell-syllabic"><option value="single">独立</option><option value="begin">首音节</option><option value="middle">中间音节</option><option value="end">末音节</option></select>
+            <label for="lyric-cell-extend">延续</label>
+            <select id="lyric-cell-extend"><option value="">无</option><option value="plain">一字多音</option><option value="start">开始</option><option value="continue">继续</option><option value="stop">结束</option></select>
+            <button type="button" id="lyric-cell-clear" title="清除当前词位">清除</button>
+          </div>
+          <div id="lyric-rows" class="lyric-rows"></div>
+        </section>
+      </div>
+      <div id="original-panel" class="side-content original-pane" hidden>
+        <div class="source-bar"><span id="source-title"></span><button id="lyric-review-button" type="button" aria-pressed="false">词位</button><a id="open-original" target="_blank" rel="noopener">新标签页</a></div>
+        <div id="source-content" class="source-content"></div>
+        <div id="lyric-review" class="review-list" hidden></div>
+      </div>
+      <div id="audit-panel" class="side-content" hidden>
+        <section id="layout-review" hidden><h2>当前版面</h2><div id="layout-list" class="review-list"></div></section>
+        <section><h2 id="audit-summary">谱面审查</h2><div id="audit-list" class="review-list" aria-live="polite"></div></section>
+      </div>
+      <div id="jobs-panel" class="side-content" hidden>
+        <section><h2>导出任务</h2><p id="job-status" aria-live="polite"></p><div id="job-outputs" class="row-form"></div>
+          <button type="button" id="cancel-job" hidden>取消任务</button>
+          <details id="job-log" hidden><summary>运行日志</summary><pre id="job-lines"></pre></details>
+        </section>
+      </div>
+      <div id="ai-panel" class="side-content ai-pane" hidden></div>
+    </aside>
+  </main>
+
+  <dialog id="library-dialog" aria-labelledby="library-title-dialog">
+    <div class="panel-header"><h2 id="library-title-dialog">曲库</h2><button type="button" data-close-dialog class="icon-button" aria-label="关闭">×</button></div>
+    <div id="library-import" class="library-import">
+      <input type="file" id="library-import-input" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml,application/xml,text/xml" hidden>
+      <button type="button" id="library-import-button" class="primary">导入 MusicXML…</button>
+      <span id="library-import-status" class="library-import-hint" role="status"></span>
+    </div>
+    <ul id="library-list" class="library-list" aria-label="曲目"></ul>
+    <p id="library-empty" data-library-empty role="status" hidden>曲库中还没有可打开的乐谱</p>
+  </dialog>
+
+  <dialog id="properties-dialog" aria-labelledby="properties-title">
+    <div class="panel-header"><h2 id="properties-title">属性</h2><button type="button" data-close-dialog class="icon-button" aria-label="关闭">×</button></div>
+    <div class="property-content">
+        <section>
+          <p id="note-description"></p>
+          <div id="selection-candidates" class="mark-grid"></div>
+          <form id="pitch-form" class="row-form">
+            <label for="pitch-name">记谱音名</label><input id="pitch-name" maxlength="7" autocomplete="off"><button type="submit">应用</button>
+            <label class="check-label" for="tie-detach"><input id="tie-detach" type="checkbox">断开延音线后改音</label>
+          </form>
+          <div class="row-form"><button type="button" id="copy-button">复制</button><button type="button" id="paste-button">粘贴</button></div>
+        </section>
+        <details class="property-section"><summary>歌词</summary>
+        <form id="lyric-form" class="property-form">
+          <label for="lyric-input">词位</label><input id="lyric-input" autocomplete="off">
+          <label class="check-label" for="lyric-elision"><input type="checkbox" id="lyric-elision">同音分词（用 / 分开）</label>
+          <label for="verse-input">段号</label><input id="verse-input" type="number" min="1" max="16" value="1">
+          <label for="syllabic-input">音节</label><select id="syllabic-input"><option value="single">独立</option><option value="begin">首音节</option><option value="middle">中间音节</option><option value="end">末音节</option></select>
+          <label for="lyric-extend">延续</label><select id="lyric-extend"><option value="">普通词位</option><option value="plain">一字多音</option><option value="start">开始</option><option value="continue">继续</option><option value="stop">结束</option></select>
+          <div class="row-form"><button type="submit">应用</button><button type="submit" name="advance" value="true">下一个</button></div>
+        </form>
+        </details>
+        <details class="property-section"><summary>小节</summary>
+        <form id="meter-form" class="property-form">
+          <label for="beats-input">拍号</label><div class="meter-inputs"><input id="beats-input" aria-label="拍数" type="number" min="1" max="32" value="4"><span>/</span><select id="beat-type" aria-label="时值单位"><option>2</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select></div>
+          <label for="key-input">调号</label><input type="number" id="key-input" min="-7" max="7" value="0">
+          <label for="clef-input">谱号</label><select id="clef-input"><option value="G2">高音</option><option value="G2-8">男高音 8vb</option><option value="F4">低音</option><option value="C3">中音</option><option value="C4">次中音</option></select>
+          <button type="button" data-attribute="time">应用拍号</button><button type="button" data-attribute="key">应用调号</button><button type="button" data-attribute="clef">应用谱号</button>
+          <div class="row-form"><button type="button" data-repeat="forward">反复开始</button><button type="button" data-repeat="backward">反复结束</button></div>
+          <div class="row-form"><label for="ending-number">房号</label><input id="ending-number" value="1" maxlength="12" size="3"><button type="button" data-ending="start">房子起点</button><button type="button" data-ending="stop">终点</button></div>
+          <div class="row-form"><button type="button" data-measure="insert-before">前插小节</button><button type="button" data-measure="insert-after">后插小节</button><button type="button" data-measure="delete">删小节</button></div>
+          <div class="row-form"><label for="voice-number">声部</label><input id="voice-number" type="number" min="1" max="16" value="1"><button type="button" id="apply-voice">移动</button></div>
+        </form>
+        </details>
+    </div>
+  </dialog>
+
+  <div id="export-dock" class="export-dock" hidden>
+    <button class="export-dock-handle" type="button" data-export-handle aria-expanded="false" aria-controls="export-dock-tasks" title="导出进度">导出中</button>
+    <div class="export-dock-panel">
+      <div class="export-dock-tasks" id="export-dock-tasks" data-export-tasks></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="marquee" class="marquee" hidden></div>
+  <input id="inline-lyric" class="inline-lyric" aria-label="歌词" type="text" autocomplete="off" spellcheck="false" hidden>
+  <menu id="score-actions" class="score-actions" hidden>
+    <li><button type="button" data-score-action="properties">属性 <kbd>Shift+F10</kbd></button></li>
+    <li><button type="button" data-score-action="lyrics">歌词 <kbd>Ctrl+L</kbd></button></li>
+    <li><button type="button" data-score-action="cut">剪切 <kbd>Ctrl+X</kbd></button></li>
+    <li><button type="button" data-score-action="copy">复制 <kbd>Ctrl+C</kbd></button></li>
+    <li><button type="button" data-score-action="paste">粘贴 <kbd>Ctrl+V</kbd></button></li>
+    <li><button type="button" data-score-action="delete">清除选区 <kbd>Del</kbd></button></li>
+    <li><button type="button" data-score-action="bars">删除小节 <kbd>Ctrl+Backspace</kbd></button></li>
+    <li><button type="button" data-score-action="insert">插入小节</button></li>
+    <li><button type="button" data-quick-edit="clef">换谱号</button></li>
+    <li><button type="button" data-quick-edit="tempo">改速度</button></li>
+    <li><button type="button" data-quick-edit="time">改拍号</button></li>
+  </menu>
+  <dialog id="quick-edit-dialog">
+    <form method="dialog">
+      <div class="panel-header"><h2 id="quick-edit-title"></h2><button type="submit" value="cancel" formnovalidate class="icon-button" aria-label="关闭">×</button></div>
+      <div class="quick-fields" data-quick-fields="metadata" hidden>
+        <label for="quick-work-title">曲名</label><input id="quick-work-title" maxlength="100" autocomplete="off">
+        <label for="quick-subtitle">副标题</label><textarea id="quick-subtitle" rows="2" maxlength="720" autocomplete="off"></textarea>
+        <label for="quick-composer">作曲者</label><textarea id="quick-composer" rows="3" maxlength="1200" autocomplete="off"></textarea>
+        <label for="quick-credits">署名信息</label><textarea id="quick-credits" rows="3" maxlength="1440" autocomplete="off"></textarea>
+        <label for="quick-opening">演奏提示</label><input id="quick-opening" maxlength="80" autocomplete="off">
+      </div>
+      <div class="quick-fields" data-quick-fields="clef" hidden>
+        <label for="quick-clef">谱号</label><select id="quick-clef">
+          <option value="G:2:0">高音</option><option value="G:2:-1">男高 8vb</option><option value="G:2:1">高音 8va</option>
+          <option value="F:4:0">低音</option><option value="F:4:-1">低音 8vb</option><option value="C:3:0">中音</option>
+          <option value="C:4:0">次中音</option><option value="percussion:2:0">打击乐</option>
+        </select>
+      </div>
+      <div class="quick-fields" data-quick-fields="tempo" hidden>
+        <label for="quick-tempo-unit">拍值</label><select id="quick-tempo-unit">
+          <option value="quarter">♩</option><option value="half">𝅗𝅥</option><option value="eighth">♪</option><option value="whole">𝅝</option><option value="16th">𝅘𝅥𝅯</option>
+        </select>
+        <label for="quick-tempo-dot">附点</label><label class="check-label"><input id="quick-tempo-dot" type="checkbox"> ♩.</label>
+        <label for="quick-bpm">每分钟拍数</label><input id="quick-bpm" type="number" min="15" max="500" step="any">
+      </div>
+      <div class="quick-fields" data-quick-fields="time" hidden>
+        <label for="quick-beats">拍号</label><div class="row-form"><input id="quick-beats" inputmode="text" maxlength="12" aria-label="拍数"><span>/</span>
+          <select id="quick-beat-type" aria-label="时值单位"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option></select>
+        </div>
+      </div>
+      <div class="dialog-actions"><button type="submit" value="apply" class="primary">应用</button></div>
+    </form>
+  </dialog>
+  <dialog id="help-dialog">
+    <div class="panel-header"><h2>快捷键</h2><button type="button" data-close-dialog class="icon-button" aria-label="关闭">×</button></div>
+    <dl class="shortcuts">
+      <dt><kbd>Ctrl+O</kbd></dt><dd>打开曲库</dd>
+      <dt><kbd>N</kbd> / <kbd>Esc</kbd></dt><dd>开始录入 / 取消当前操作</dd>
+      <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>沿声部移动，Shift 扩展选区</dd>
+      <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>按半音改音，Ctrl 按八度</dd>
+      <dt><kbd>F7</kbd> <kbd>小键盘 1</kbd>–<kbd>0</kbd></dt><dd>普通音符：1–3 三十二分／十六分／八分，4–6 四分／二分／全，0 休止符</dd>
+      <dt><kbd>F7</kbd> <kbd>小键盘 / * −</kbd> <kbd>7 8 9</kbd></dt><dd>重音／跳音／保持音；还原／升／降；<kbd>.</kbd> 附点、<kbd>Enter</kbd> 延音线</dd>
+      <dt><kbd>F8</kbd> <kbd>F9</kbd></dt><dd>更多音符（倚音、连音、附点、64 分／二全音符）／符杠与震音</dd>
+      <dt><kbd>F10</kbd> <kbd>F11</kbd></dt><dd>演奏记号（跳音、重音、延长号、装饰音、琶音、换气）／爵士与反复（滑音、反复线、反复房）</dd>
+      <dt><kbd>F12</kbd></dt><dd>变音记号：7 还原、8 升、9 降、2 重升、3 重降、1 等音转换、0 清除、. 提示、Enter 括号</dd>
+      <dt><kbd>小键盘 +</kbd> / <kbd>Shift+小键盘 +</kbd></dt><dd>下一组／回到普通音符；标签栏另有线条与八度、力度与表情两组</dd>
+      <dt><kbd>F7</kbd>–<kbd>F12</kbd></dt><dd>切换六组 Sibelius 小键盘；键盘提示显示在每个按钮右上角</dd>
+      <dt><kbd>A</kbd>–<kbd>G</kbd> <kbd>R</kbd></dt><dd>录入音名／重复上一个音符或和弦（含临时记号），Shift 加入和弦</dd>
+      <dt><kbd>1</kbd>–<kbd>9</kbd> / <kbd>Shift+1</kbd>–<kbd>9</kbd></dt><dd>在主键盘上添加上方／下方音程</dd>
+      <dt><kbd>MIDI</kbd></dt><dd>按住多个键，全部松开后录入和弦</dd>
+      <dt><kbd>Shift</kbd>+<kbd>F10</kbd></dt><dd>音符属性</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>滚轮</kbd></dt><dd>缩放谱面</dd>
+      <dt><kbd>Ctrl+Alt+K</kbd></dt><dd>显示或收起小键盘（也可拖动标题栏移动、拖右下角调整大小）</dd>
+      <dt><kbd>S</kbd> / <kbd>H</kbd> / <kbd>Shift+H</kbd></dt><dd>圆滑线／渐强线／渐弱线</dd>
+      <dt><kbd>X</kbd> / <kbd>Enter</kbd> / <kbd>J</kbd></dt><dd>翻转符干／等音转换</dd>
+      <dt><kbd>T</kbd> / <kbd>Ctrl+←→</kbd></dt><dd>修改拍号／上一小节、下一小节</dd>
+      <dt><kbd>Space</kbd> / <kbd>P</kbd></dt><dd>播放／暂停</dd>
+      <dt><kbd>Home</kbd> / <kbd>Esc</kbd></dt><dd>从头播放／停止播放</dd>
+      <dt><kbd>Ctrl+L</kbd> / <kbd>L</kbd></dt><dd>歌词编辑面板／快速改词</dd>
+      <dt><kbd>Delete</kbd> / <kbd>Delete</kbd> × 2</dt><dd>清除小节内的音／删除小节并前移（先选中小节）</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>保存 MusicXML</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>P</kbd></dt><dd>导出当前所选谱表的 PDF</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>撤销 / 重做</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>X</kbd> / <kbd>C</kbd> / <kbd>V</kbd></dt><dd>剪切 / 复制 / 粘贴选区；从谱表空白拖框可选多个声部</dd>
+      <dt><kbd>Alt+C</kbd>／<kbd>Alt+T</kbd>／<kbd>Alt+M</kbd></dt><dd>换谱号／改速度／改拍号</dd>
+      <dt><kbd>Alt+Shift+↑</kbd> / <kbd>Alt+Shift+↓</kbd></dt><dd>整曲升／降半音（可在“移调”菜单选半音数或目标调）</dd>
+    </dl>
+  </dialog>
+  <dialog id="instruments-dialog">
+    <div class="panel-header"><h2>播放乐器</h2><button type="button" data-close-dialog class="icon-button" aria-label="关闭">×</button></div>
+    <form id="instruments-form">
+      <div id="instrument-rows" class="review-list"></div>
+      <p id="instrument-status" hidden>交响音色未安装，查看启动窗口。</p>
+      <div class="dialog-actions"><button type="submit" class="primary">应用</button></div>
+    </form>
+  </dialog>
+  <dialog id="switch-dialog">
+    <form method="dialog"><h2>你还有没有保存</h2>
+      <div class="dialog-actions"><button value="cancel" autofocus>取消</button><button value="discard">不保存</button><button value="save" class="primary">保存</button></div>
+    </form>
+  </dialog>
+  <dialog id="mix-dialog" aria-labelledby="mix-title">
+    <form method="dialog">
+      <h2 id="mix-title">导出音频</h2>
+      <label class="mix-all"><input type="checkbox" id="mix-all">全选</label>
+      <div id="mix-rows" class="mix-rows"></div>
+      <div class="dialog-actions"><button value="cancel">取消</button><button value="apply" id="mix-apply" class="primary">导出</button></div>
+    </form>
+  </dialog>
+  <dialog id="tuplet-dialog">
+    <form method="dialog"><h2>设置连音组</h2>
+      <div class="row-form"><label for="tuplet-actual">实际音数</label><input id="tuplet-actual" type="number" min="2" max="16" value="3" required><label for="tuplet-normal">占用音数</label><input id="tuplet-normal" type="number" min="1" max="16" value="2" required></div>
+      <div class="dialog-actions"><button value="cancel" formnovalidate>取消</button><button value="apply" class="primary">应用</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

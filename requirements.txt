@@ -1,0 +1,8 @@
+numpy
+scipy
+soundfile
+PyYAML
+PyMuPDF
+fonttools
+pypinyin>=0.51
+websockets>=11

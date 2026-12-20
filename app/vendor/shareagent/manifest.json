@@ -1,0 +1,22 @@
+{
+  "shareagent_version": "1.0.0",
+  "synced_at": "2026-12-20T04:15:10+00:00",
+  "source": "E:\\Kaka\\ShareAgent",
+  "sync_script_sha256": "1eff46dad4a11f8cb637ebd2d585316cf28ea2f2fb04863eb61e35f3ee500e41",
+  "files": {
+    "runtime/__init__.py": "ea83c01a09dd1ce695f4f5413a1b970ec6941ac71ef62f6a2c722ad10399759e",
+    "runtime/changes.py": "c7c7749cce43f70df0b7496d28279d9bb859d9d1a676c99aa424a9dc19a96c67",
+    "runtime/config.py": "0d2c04b6e15f59320e0f1ac446510b8884cfe258b54ac1c1e289981c9f53c0f7",
+    "runtime/driver.py": "672f390a247152cd8636be425efbe725b29b7ab6866c11fc34bbeec9084aaf0c",
+    "runtime/mcp.py": "ef8c64acc5076bde24e5d465cadb1a7fc38dc3224f1381e165747b69ff9f8997",
+    "runtime/plugin.py": "2e99805d227d302c5502248bda8683d748deec6271c9eb41bea1ee02ab310cd4",
+    "runtime/runtime.py": "9d8887e497d0bd6631a912f66e386edb4551848ad3af9eaadbee90e8d815ac4c",
+    "runtime/sessions.py": "550db9be81df5919c489e7815a4eeac6c50586fe1292f501896a91a9206d09e3",
+    "runtime/skills.py": "2b2da22697755a443bb116abfaa87cc4ef34a8938ed5b88eed2f5335d8bdcfb7",
+    "runtime/util.py": "d91cdbfb73a5a1b982625aa9c01145d792c66d73b916bfb9ad60d372d1637c92",
+    "runtime/webtools.py": "e8fb65455c0b95b94a5d34b15917cfe1bd6179be174d0ff006d605b08f72b9d9",
+    "runtime/workflows.py": "49695986d6afee919fc558be2746262852854e6e0e5402c6243d91407fcddd4c",
+    "web/shareagent.css": "e06f1f1b5d69a9d49bb16f7375f07d67c095d95db4feeb0910357de25707706c",
+    "web/shareagent.js": "8f8cd440a507aab5ea69a15511b45691eeaff47b5607271c9ed218126206f807"
+  }
+}

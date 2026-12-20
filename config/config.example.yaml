@@ -1,0 +1,110 @@
+
+voicebanks: config/voicebanks.yaml
+
+voices_by_language:
+  en:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+  ja:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+  es:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+  fr:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+  de:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+  it:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+  ko:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+  pt:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+  ru:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+  la:
+    soprano:  [[Chiaki,  0.0, 1.005,  0.0,   0.0,  0.0]]
+    alto:     [[Chiaki,  2.0, 0.985, 14.0,  -4.0, -2.0]]
+    tenor:    [[Chiaki, -3.0, 0.960,  0.0,  -8.0,  0.0]]
+    baritone: [[Chiaki, -2.0, 0.930, 14.0, -10.0, -2.0]]
+    bass:     [[Chiaki,  0.0, 0.900, 28.0, -12.0, -3.0]]
+
+voices:
+  soprano: [[Chiaki, 0.0, 1.005, 0.0, 0.0, 0.0]]
+  alto: [[Chiaki, 2.0, 0.985, 14.0, -4.0, -2.0]]
+  tenor: [[Chiaki, -3.0, 0.96, 0.0, -8.0, 0.0]]
+  baritone: [[Chiaki, -2.0, 0.93, 14.0, -10.0, -2.0]]
+  bass: [[Chiaki, 0.0, 0.90, 28.0, -12.0, -3.0]]
+
+singers:
+  Chiaki:
+    colors: [Chiaki]
+
+phonemizers: {}
+
+g2p: true
+g2p_aliases: {}
+
+vocal:
+  vibrato_scale: 1.0
+  vibrato_periods: [150.0, 172.0, 192.0]
+  vibrato_min_beats: 3.0
+  vibrato_length: 72
+  vibrato_in: 35
+  vibrato_out: 25
+  vibrato_depth_base: 11.0
+  vibrato_depth_slope: 0.22
+  vibrato_max_depth: null
+  breathiness: 0.0
+  bre_follow: 0.0
+  tension: 0.0
+  breath_limit: null
+  breath: false
+  dyn_offsets: [-2.5, 1.0, 3.0]
+  release_gap_scale: 1.0
+  accent_scale: 1.0
+  attack_boost: 0.0
+  stress_scale: 0.0
+  release_scale: 1.0
+  legato_lift: 1.0
+  phrase_shape: true
+  role_profiles: {}
+
+mix:
+  pre_roll: 1.0
+  solo_gain_db: 4.0
+  balance_limit_db: 4.0
